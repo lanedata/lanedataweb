@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Artículo de lanedata</title>
+  <style>
+    :root{color:#0d2a14;background:transparent;font-family:system-ui,sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0}
+    [hidden]{display:none!important}
+    a{color:inherit}
+    a:focus-visible{outline:2px solid #0d2a14;outline-offset:-4px}
+    .card{min-height:100vh;display:flex;flex-direction:column;text-decoration:none;background:#fbfaf6;border:1px solid #ccd2c7}
+    .card:hover,.card:focus-visible{background:#f4f1ea}
+    .cover{display:block;width:100%;height:clamp(115px,40vw,200px);object-fit:cover;background:#0d2a14}
+    .caption{padding:16px;flex:1}
+    .brand,.cta{font:600 .75rem/1.35 ui-monospace,monospace;letter-spacing:.08em}
+    .brand{display:inline-block;background:#9fe88d;padding:3px 7px}
+    h1{margin:8px 0 0;font-size:clamp(1.15rem,4vw,1.65rem);font-weight:800;line-height:1.12;letter-spacing:-.025em;overflow-wrap:anywhere;text-wrap:pretty}
+    .cta{display:block;padding:0 16px 16px}
+    .card:hover .cta,.card:focus-visible .cta{text-decoration:underline;text-underline-offset:.2em}
+    .status{margin:0;padding:16px;font-size:.875rem}
+  </style>
+</head>
+<body>
+  <main>
+    <p class="status" id="status" role="status">Cargando artículo de lanedata…</p>
+    <noscript><a class="status" href="/" target="_blank" rel="noopener">Visitar lanedata ↗</a></noscript>
+    <a class="card" id="article" target="_blank" rel="noopener" hidden>
+      <img class="cover" id="cover" alt="">
+      <div class="caption"><span class="brand">lanedata</span><h1 id="headline"></h1></div>
+      <span class="cta">Leer en lanedata ↗</span>
+    </a>
+  </main>
+  <script>
+    async function showArticle() {
+      const id = new URLSearchParams(location.search).get('id')
+      const status = document.getElementById('status')
+      try {
+        if (!id) {
+          status.textContent = 'Artículo de lanedata no disponible.'
+          return
+        }
+
+        const response = await fetch('/api/embeds/articulos.json')
+        if (!response.ok) throw new Error('No se pudo cargar el catálogo')
+        const { articles } = await response.json()
+        const item = articles.find(article => article.id === id)
+        if (!item) {
+          status.textContent = 'Artículo de lanedata no disponible.'
+          return
+        }
+
+        const card = document.getElementById('article')
+        const cover = document.getElementById('cover')
+        cover.addEventListener('error', () => { cover.src = '/og-image.png' }, { once: true })
+        cover.src = item.imageUrl
+        card.href = item.url
+        document.getElementById('headline').textContent = item.title
+        document.title = item.title + ' · lanedata'
+        status.hidden = true
+        card.hidden = false
+      } catch {
+        status.textContent = 'No se pudo cargar el artículo de lanedata.'
+      }
+    }
+
+    showArticle()
+  </script>
+</body>
+</html>

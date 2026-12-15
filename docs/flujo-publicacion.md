@@ -59,6 +59,28 @@ Genera en `previa_out/` (gitignorado):
 - `previa_<fecha>_ig.json` — carrusel de 4 diapositivas → Estudio IG > JSON > Cargar.
 - `previa_<fecha>_meta.txt` — título, slug, excerpt y caption sugeridos.
 
+## Insertar un artículo en otra web
+
+En **Admin → Artículos → Editar**, activa «Permitir que otras webs inserten este
+artículo» y guarda. Cuando el artículo esté publicado, copia el HTML de la misma
+sección y pégalo en un bloque HTML de la web que vaya a mostrarlo. La tarjeta
+incluye la portada, el titular y un enlace al artículo en lanedata.
+
+«Publicar web» actualiza las tarjetas instaladas con el título, la portada y la
+URL guardados. Si quitas el permiso o pasas el artículo a borrador, la tarjeta
+deja de mostrarlo tras el siguiente despliegue. El código usa un identificador
+estable y sigue funcionando si cambia el slug del artículo.
+
+Para integraciones propias, `GET /api/embeds/articulos.json` devuelve
+`{ version: 1, articles: [...] }`. Cada entrada incluye `id`, `slug`,
+`title`, `imageUrl`, `publishedAt`, `url` y `embedUrl`. El catálogo
+se genera junto con la web y contiene únicamente los artículos publicados y
+habilitados para insertarse cuya fecha de publicación ya ha llegado.
+
+Para activar la función por primera vez en una base existente, ejecuta
+[`supabase/article-embeds-schema.sql`](../supabase/article-embeds-schema.sql)
+en el editor SQL de Supabase antes de publicar la web.
+
 ## El flujo completo (viernes por la mañana, ~15 min)
 
 1. `python scripts/scrape_calendar.py` (si el JSON está viejo)

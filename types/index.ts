@@ -6,6 +6,7 @@ export interface Article {
   html_content: string
   html_url: string | null        // URL to a standalone HTML file in Supabase Storage
   cover_image_url: string | null
+  embed_enabled?: boolean
   category: string | null
   published_at: string | null
   status: 'draft' | 'published'
@@ -39,6 +40,7 @@ export interface ArticleFormData {
   html_content: string
   html_url: string               // URL of uploaded standalone HTML file (takes priority over html_content)
   cover_image_url: string
+  embed_enabled: boolean
   category: string
   published_at: string
   status: 'draft' | 'published'

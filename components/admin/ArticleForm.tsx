@@ -1,6 +1,7 @@
 'use client'
 
 import { createClient } from '@/lib/supabase/client'
+import { articleEmbedCode, articleEmbedUrl, embedCatalogPath } from '@/lib/article-embeds'
 import { slugify } from '@/lib/utils'
 import { PLANTILLAS } from '@/lib/plantillas'
 import { useRouter } from 'next/navigation'
@@ -23,6 +24,7 @@ const empty: ArticleFormData = {
   html_content: '',
   html_url: '',
   cover_image_url: '',
+  embed_enabled: false,
   category: 'general',
   published_at: new Date().toISOString().slice(0, 16),
   status: 'draft',
@@ -49,6 +51,7 @@ export function ArticleForm({ article }: Props) {
           html_content: article.html_content,
           html_url: article.html_url ?? '',
           cover_image_url: article.cover_image_url ?? '',
+          embed_enabled: article.embed_enabled ?? false,
           category: article.category ?? 'general',
           published_at: article.published_at
             ? new Date(article.published_at).toISOString().slice(0, 16)
@@ -64,6 +67,14 @@ export function ArticleForm({ article }: Props) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [savedEmbed, setSavedEmbed] = useState({
+    enabled: article?.embed_enabled ?? false,
+    status: article?.status,
+    publishedAt: article?.published_at,
+  })
+  const [copyMessage, setCopyMessage] = useState('')
+  const embedReady = !!savedEmbed.enabled && savedEmbed.status === 'published'
+    && !!savedEmbed.publishedAt && new Date(savedEmbed.publishedAt).getTime() <= Date.now()
 
   // Detect if current content is already a standalone HTML file
   const hasStandaloneHtml = isStandaloneHtml(form.html_content)
@@ -167,6 +178,9 @@ export function ArticleForm({ article }: Props) {
       html_content: form.html_content,
       html_url: null,                          // no longer used — content is in html_content
       cover_image_url: form.cover_image_url.trim() || null,
+      ...(form.embed_enabled || article?.embed_enabled !== undefined
+        ? { embed_enabled: form.embed_enabled }
+        : {}),
       category: form.category || null,
       published_at: form.published_at ? new Date(form.published_at).toISOString() : null,
       status: form.status,
@@ -192,6 +206,8 @@ export function ArticleForm({ article }: Props) {
       return
     }
 
+    setSavedEmbed({ enabled: form.embed_enabled, status: form.status, publishedAt: payload.published_at })
+    setCopyMessage('')
     setSuccess(
       isEdit
         ? 'Guardado. Pulsa "Publicar web" en la barra para que aparezca en lanedata.es.'
@@ -267,6 +283,49 @@ export function ArticleForm({ article }: Props) {
               onChange={(e) => set('published_at', e.target.value)} className={inputCls} />
           </Field>
         </div>
+      </section>
+
+      <section id="incrustar" className="space-y-4 rounded-2xl border border-ink/[0.1] bg-cream/30 p-6">
+        <h2 className="label-mono text-ink/60">Insertar en otras webs</h2>
+        <label className="flex items-center gap-3 text-sm font-medium text-ink">
+          <input type="checkbox" checked={form.embed_enabled} onChange={(e) => set('embed_enabled', e.target.checked)}
+            className="size-4 accent-ink" />
+          Permitir que otras webs inserten este artículo
+        </label>
+        <p className="text-sm text-ink/65">
+          La tarjeta muestra la portada y el titular y abre el artículo en lanedata. Guarda el artículo y usa «Publicar web» para actualizar las tarjetas externas.
+        </p>
+        {article && embedReady && form.embed_enabled && form.status === 'published' && (
+          <div className="space-y-3">
+            <label className="block text-sm font-medium text-ink">
+              Código HTML para insertar
+              <textarea readOnly value={articleEmbedCode(article.id)} rows={3}
+                onFocus={(event) => event.currentTarget.select()}
+                className={inputCls + ' mt-1.5 font-mono text-xs'} />
+            </label>
+            <div className="flex flex-wrap items-center gap-4">
+              <button type="button" className="bg-ink px-4 py-2 text-sm font-semibold text-cream hover:bg-ink/85"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(articleEmbedCode(article.id))
+                    setCopyMessage('Código copiado.')
+                  } catch {
+                    setCopyMessage('Selecciona el código para copiarlo manualmente.')
+                  }
+                }}>Copiar código</button>
+              <a href={articleEmbedUrl(article.id)} target="_blank" rel="noopener" className="text-sm text-ink underline underline-offset-4">
+                Abrir tarjeta ↗
+              </a>
+              <a href={embedCatalogPath} target="_blank" rel="noopener" className="text-sm text-ink underline underline-offset-4">
+                Catálogo JSON ↗
+              </a>
+            </div>
+            <p role="status" className="text-sm text-ink/65">{copyMessage}</p>
+          </div>
+        )}
+        {form.embed_enabled && !embedReady && (
+          <p className="text-sm text-ink/65">El código aparece cuando el artículo está guardado, marcado como publicado y ha llegado su fecha de publicación.</p>
+        )}
       </section>
 
       {/* ─── Cover image ─── */}

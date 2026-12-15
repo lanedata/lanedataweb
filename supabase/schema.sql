@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS articles (
   excerpt          TEXT,
   html_content     TEXT NOT NULL DEFAULT '',
   cover_image_url  TEXT,
+  embed_enabled    BOOLEAN NOT NULL DEFAULT FALSE,
   category         TEXT,
   published_at     TIMESTAMPTZ,
   status           TEXT NOT NULL DEFAULT 'draft'
