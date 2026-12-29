@@ -13,17 +13,17 @@ export function ArticleCard({ article }: Props) {
   const href = `/articulo/${article.slug}/`
 
   return (
-    <article className="group flex flex-col overflow-hidden border border-ink/[0.14] bg-paper transition-colors duration-150 hover:bg-cream">
-      {/* Cover image */}
-      <a href={href} className="block overflow-hidden" tabIndex={-1} aria-hidden="true">
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-ink">
+    <article className="group flex overflow-hidden border sm:flex-col border-ink/[0.14] bg-paper transition-colors duration-150 hover:bg-cream">
+      {/* En móvil, miniatura a la izquierda; desde sm, portada arriba */}
+      <a href={href} className="block w-28 shrink-0 overflow-hidden sm:w-full" tabIndex={-1} aria-hidden="true">
+        <div className="relative h-full min-h-[8rem] w-full overflow-hidden bg-ink sm:aspect-[16/9] sm:h-auto sm:min-h-0">
           {article.cover_image_url ? (
             <Image
               src={article.cover_image_url}
               alt=""
               fill
               className="object-cover"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+              sizes="(max-width: 640px) 112px, (max-width: 1024px) 50vw, 400px"
             />
           ) : (
             <PlaceholderCover />
@@ -32,31 +32,31 @@ export function ArticleCard({ article }: Props) {
       </a>
 
       {/* Text */}
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center justify-between gap-2">
+      <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <CategoryBadge category={article.category} />
           {article.published_at && (
-            <time dateTime={article.published_at} className="label-mono text-ink/40 shrink-0">
+            <time dateTime={article.published_at} className="label-mono text-ink/60 shrink-0">
               {formatDateEs(article.published_at)}
             </time>
           )}
         </div>
 
-        <a href={href} className="mt-3 block">
+        <a href={href} className="mt-2.5 block sm:mt-3">
           <h3 className="font-brand text-lg font-bold tracking-tight text-ink leading-snug group-hover:text-ink/80 transition-colors line-clamp-3">
             {article.title}
           </h3>
         </a>
 
         {article.excerpt && (
-          <p className="mt-2 text-sm text-ink/55 leading-relaxed line-clamp-3">
+          <p className="mb-4 mt-2 text-sm text-ink/65 leading-relaxed line-clamp-3 max-sm:hidden">
             {truncate(article.excerpt, 160)}
           </p>
         )}
 
         <a
           href={href}
-          className="group/cta mt-auto flex items-center justify-between border-t border-ink/[0.14] pt-4 label-mono text-ink/50 hover:text-ink transition-colors duration-150"
+          className="group/cta mt-auto flex max-sm:hidden items-center justify-between border-t border-ink/[0.14] pt-4 label-mono text-ink/50 hover:text-ink transition-colors duration-150"
           aria-label={`Leer: ${article.title}`}
         >
           Leer análisis

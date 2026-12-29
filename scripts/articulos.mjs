@@ -362,6 +362,26 @@ function etiquetar(raiz) {
     poner(padre, padre.childNodes.indexOf(portada) + 1, nav)
   }
 
+  if (portada) {
+    const lateral = buscar(raiz, (n) => clases(n).some((c) => c === 'ld-contenido' || c === 'toc'))
+    const enlaces = lateral ? buscarTodos(lateral, (n) => n.tagName === 'a') : []
+    if (enlaces.length > 2) {
+      const copias = enlaces.map((a) => {
+        const num = limpio(hijos(a)[0] ?? a), todo = limpio(a)
+        const c = crear('a', '', crear('span', '', hijos(a).length ? num : ''), hijos(a).length ? todo.slice(num.length).trim() : todo)
+        setAttr(c, 'href', attr(a, 'href'))
+        return c
+      })
+      const p = portada.parentNode
+      poner(p, p.childNodes.indexOf(portada) + 1, crear('details', 'ld-indice-movil', crear('summary', '', 'Contenido'), crear('div', '', ...copias)))
+    }
+  }
+
+  // Filas «nombre · barra · valor»: en móvil la barra pasa debajo.
+  for (const n of buscarTodos(raiz, (x) => /grid-template-columns:(?:\d+px )?minmax\([^)]*\) minmax\(0, ?1fr\) \d+px/.test(estilo(x)))) {
+    marcar(n, hijos(n).length === 4 ? 'ld-fila-4' : 'ld-fila')
+  }
+
   // Los enlaces a la propia web se abren en la misma pestaña.
   for (const a of buscarTodos(raiz, (n) => n.tagName === 'a')) {
     const m = attr(a, 'href').match(/^https?:\/\/(?:www\.)?lanedata\.es\/*(.*)$/)
@@ -379,6 +399,18 @@ function etiquetar(raiz) {
 const REINICIO = '#articulo{line-height:normal}'
   + '#articulo :where(:not(svg,svg *,img,canvas,video,iframe,table,thead,tbody,tr,th,td,col,colgroup)){all:revert}'
   + '#articulo :where(img,svg,canvas,video){display:revert;vertical-align:revert;max-width:revert}'
+
+/** Índice plegable en móvil y aviso de que una tabla sigue hacia la derecha. */
+const MOVIL = `(function(){
+var a=document.getElementById('articulo');
+a.addEventListener('click',function(e){var l=e.target.closest('.ld-indice-movil a');if(l)l.closest('details').open=false;setTimeout(marcar,200)});
+function fin(e){e.classList.toggle('ld-desliza',e.scrollWidth-e.clientWidth-e.scrollLeft>4)}
+function marcar(){a.querySelectorAll('.ld-seccion div,.ld-seccion table,.ld-figura').forEach(function(e){
+if(e.scrollWidth<=e.clientWidth+4&&!e.classList.contains('ld-desliza'))return;
+if(!/auto|scroll/.test(getComputedStyle(e).overflowX))return;
+if(!e.ldOido){e.ldOido=1;e.addEventListener('scroll',function(){fin(e)},{passive:true})}fin(e)})}
+addEventListener('resize',marcar);addEventListener('load',function(){marcar();setTimeout(marcar,1500)});
+})()`
 
 /** Limita unas reglas CSS a #articulo. */
 function acotar(css) {
@@ -404,6 +436,13 @@ function acotar(css) {
       return `#articulo${resto}`.trim()
     })
   })
+  // En móvil, nada por debajo de 12px.
+  const letra = []
+  raiz.walkDecls(/^font(-size)?$/, (d) => {
+    const px = Number(d.value.match(/(?:^|\s)([\d.]+)px/)?.[1])
+    if (px < 12 && d.parent.type === 'rule' && !/keyframes/i.test(d.parent.parent?.name ?? '')) letra.push(...d.parent.selectors)
+  })
+  if (letra.length) raiz.append(`@media (max-width:640px){${[...new Set(letra)].join(',')}{font-size:12px!important}}`)
   return raiz.toString()
 }
 
@@ -476,7 +515,7 @@ async function convertir(original) {
     etiquetar(cuerpo)
     const js = scripts.map((s) => p5.serializeOuter(s) + (/chart(\.umd)?(\.min)?\.js/i.test(attr(s, 'src')) ? `<script>${GRAFICOS}</script>` : '')
       .replaceAll('document.body.appendChild(', "document.getElementById('articulo').appendChild(")).join('\n')
-    return { html: `${cabeza}${p5.serialize(cuerpo)}${js}`, dinamico: false }
+    return { html: `${cabeza}${p5.serialize(cuerpo)}${js}<script>${MOVIL}</script>`, dinamico: false }
   }
 
   // Artículo de Claude Design: su motor pinta el contenido desde una plantilla.
@@ -500,7 +539,7 @@ o.observe(caja,{childList:true,subtree:true});
 ${enScript(motores)}.forEach(function(u){var s=document.createElement('script');s.src=u;s.async=false;document.body.appendChild(s)});
 })()`
   return {
-    html: `${cabeza}<div id="ld-previa"></div>${datos.map((s) => p5.serializeOuter(s)).join('')}<script>${arranque}</script>`,
+    html: `${cabeza}<div id="ld-previa"></div>${datos.map((s) => p5.serializeOuter(s)).join('')}<script>${arranque}</script><script>${MOVIL}</script>`,
     dinamico: true,
   }
 }

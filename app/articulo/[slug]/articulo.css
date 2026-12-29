@@ -171,11 +171,66 @@
 #articulo .ld-creditos div::first-letter { text-transform: uppercase; }
 #articulo .ld-creditos :is(.footer-brand, .footer-btn, .footer-home-btn, img, svg) { display: none !important; }
 
+/* ── Móvil y tableta: índice plegable bajo el menú ── */
+#articulo .ld-indice-movil {
+  display: block; position: sticky; top: 56px; z-index: 20;
+  background: #FBFAF6; border-bottom: 1px solid var(--ld-raya);
+  font: 400 16px/1.35 'Bricolage Grotesque', sans-serif;
+}
+#articulo .ld-indice-movil summary {
+  display: flex; align-items: center; justify-content: space-between;
+  min-height: 48px; padding: 0 20px; font-weight: 700; cursor: pointer; list-style: none;
+}
+#articulo .ld-indice-movil summary::-webkit-details-marker { display: none; }
+#articulo .ld-indice-movil summary::after {
+  content: ''; width: 8px; height: 8px; margin-top: -4px;
+  border: solid var(--ld-verde); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+#articulo .ld-indice-movil[open] summary::after { margin-top: 4px; transform: rotate(-135deg); }
+#articulo .ld-indice-movil > div { max-height: 60vh; overflow-y: auto; padding: 0 20px 16px; }
+#articulo .ld-indice-movil a {
+  display: grid; grid-template-columns: 28px 1fr; padding: 11px 0;
+  border-top: 1px solid var(--ld-raya); color: #0D2A14; text-decoration: none;
+}
+#articulo .ld-indice-movil a span { color: var(--ld-verde); }
+@media (min-width: 1080px) { #articulo .ld-indice-movil { display: none; } }
+@media (max-width: 1079px) { #articulo [id] { scroll-margin-top: 124px; } }
+
+/* Tabla que sigue hacia la derecha: el borde se difumina hasta llegar al final */
+#articulo .ld-desliza {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+}
+
 @media (max-width: 640px) {
-  #articulo .ld-figura { overflow-x: auto; }
-  #articulo .table-scroll { overflow-x: auto !important; }
+  #articulo .ld-portada { padding: 44px 20px 48px !important; }
+  #articulo .ld-portada-caja { gap: 20px !important; }
+  #articulo .ld-portada p { font-size: 17px !important; line-height: 1.55 !important; }
+  #articulo .ld-antetitulo { font-size: 12px !important; letter-spacing: .06em !important; text-wrap: balance; }
+  #articulo .ld-bloque { margin-bottom: 56px !important; }
+  #articulo .ld-parrafo { font-size: 17px !important; line-height: 1.62 !important; }
+  #articulo .ld-titular { margin-bottom: 18px !important; }
+  #articulo .ld-figura { margin: 28px 0 32px !important; overflow-x: auto; }
+  #articulo :is(.table-scroll, .twrap) { overflow-x: auto !important; margin-inline: 0 !important; padding-inline: 0 !important; }
+  #articulo .ld-destacado { padding: 16px !important; }
+
+  /* Cifras de dos en dos */
+  #articulo .ld-cifras { grid-template-columns: 1fr 1fr !important; gap: 24px 16px !important; }
+
+  /* Nombre y valor arriba, barra debajo a todo el ancho */
+  #articulo .ld-fila { grid-template-columns: minmax(0, 1fr) auto !important; }
+  #articulo .ld-fila > :nth-child(2) { grid-area: 2 / 1 / auto / -1; }
+  #articulo .ld-fila-4 { grid-template-columns: 24px minmax(0, 1fr) auto !important; }
+  #articulo .ld-fila-4 > :nth-child(3) { grid-area: 2 / 2 / auto / -1; }
   /* Filas con columnas de ancho mínimo: que bajen de línea antes que salirse. */
   #articulo .ld-seccion div:has(> [style*="min-width"]) { flex-wrap: wrap !important; }
+
+  /* Letra legible y botones que se puedan pulsar */
+  #articulo :is([style*="font-size:9px"], [style*="font-size: 9px"], [style*="font-size:10px"], [style*="font-size: 10px"], [style*="font-size:11px"], [style*="font-size: 11px"]) {
+    font-size: 12px !important; letter-spacing: .06em !important;
+  }
+  #articulo :is([style*="font-size:48px"], [style*="font-size: 48px"]) { font-size: 38px !important; }
+  #articulo button { min-height: 40px !important; }
 }
 
 /* El motor de los artículos de Claude Design fija la altura de la página al

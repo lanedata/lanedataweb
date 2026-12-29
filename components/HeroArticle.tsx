@@ -21,11 +21,11 @@ export function HeroArticle({ article }: Props) {
             src={article.cover_image_url}
             alt=""
             fill
-            className="object-cover opacity-30"
+            className="object-cover opacity-70 sm:opacity-30"
             sizes="(max-width: 768px) 100vw, 1200px"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/80 to-ink/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/85 to-ink/0 sm:via-ink/80 sm:to-ink/30" />
         </div>
       ) : (
         <div className="absolute inset-0 opacity-[0.04]">
@@ -35,11 +35,11 @@ export function HeroArticle({ article }: Props) {
       )}
 
       {/* Content */}
-      <div className="relative z-10 flex min-h-[420px] flex-col justify-end p-8 sm:min-h-[520px] sm:p-12">
+      <div className="relative z-10 flex min-h-[500px] flex-col justify-end p-6 sm:min-h-[520px] sm:p-12">
         {/* Top row */}
         <div className="mb-auto flex items-start justify-between">
           <CategoryBadge category={article.category} variant="mint" />
-          <span className="label-mono text-cream/40">
+          <span className="label-mono text-cream/40 max-sm:hidden">
             Último análisis
           </span>
         </div>
@@ -53,7 +53,7 @@ export function HeroArticle({ article }: Props) {
 
         {/* Excerpt */}
         {article.excerpt && (
-          <p className="mt-4 max-w-2xl text-base text-cream/60 leading-relaxed sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base text-cream/80 sm:text-cream/60 leading-relaxed sm:text-lg">
             {article.excerpt}
           </p>
         )}
@@ -62,7 +62,7 @@ export function HeroArticle({ article }: Props) {
         {article.published_at && (
           <time
             dateTime={article.published_at}
-            className="mt-6 block label-mono text-cream/40"
+            className="mt-6 block label-mono text-cream/60"
           >
             {formatDateEs(article.published_at)}
           </time>
