@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
 const REBUILD_URL =
-  'https://github.com/lanedata/lanedataweb/actions/workflows/deploy.yml'
+  'https://github.com/lanedata/lanedataweb/actions/workflows/deployv2.yml'
 
 /** Secciones del panel. `match` decide el estado activo con las subrutas. */
 const SECTIONS = [
