@@ -566,8 +566,8 @@ async function descargar(slug) {
       return fila.html_content
     } catch (e) {
       // Sin contenido no se publica una página en blanco: falla el build y la web sigue como estaba.
-      if (intento === 3) throw new Error(`${slug}: ${e.message}`)
-      await new Promise((ok) => setTimeout(ok, 1500 * intento))
+      if (intento === 5) throw new Error(`${slug}: ${e.message}`)
+      await new Promise((ok) => setTimeout(ok, 2000 * intento))
     }
   }
 }

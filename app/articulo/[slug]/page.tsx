@@ -24,19 +24,30 @@ function isStandaloneHtml(content: string) {
   return s.startsWith('<!doctype') || s.startsWith('<html')
 }
 
-export async function generateStaticParams() {
-  try {
-    const supabase = createStaticClient()
-    const { data, error } = await supabase
-      .from('articles')
-      .select('slug')
-      .eq('status', 'published')
-      .lte('published_at', new Date().toISOString())
-    if (error || !data || data.length === 0) return [{ slug: '__empty' }]
-    return data.map((a) => ({ slug: a.slug }))
-  } catch {
-    return [{ slug: '__empty' }]
+/**
+ * Repite la consulta si falla (algún artículo pesa casi 10 MB y a veces no llega
+ * a la primera). Si sigue fallando, para el build: es mejor que la web se quede
+ * como estaba que publicar un artículo vacío. PGRST116 = no hay ninguna fila.
+ */
+async function consultar<T>(consulta: () => PromiseLike<{ data: T; error: { code?: string; message: string } | null }>) {
+  for (let intento = 1; ; intento++) {
+    const { data, error } = await consulta()
+    if (!error || error.code === 'PGRST116') return data
+    if (intento === 5) throw new Error(`Supabase no responde: ${error.message}`)
+    await new Promise((ok) => setTimeout(ok, 2000 * intento))
   }
+}
+
+export async function generateStaticParams() {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return [{ slug: '__empty' }]
+  const supabase = createStaticClient()
+  const data = await consultar(() => supabase
+    .from('articles')
+    .select('slug')
+    .eq('status', 'published')
+    .lte('published_at', new Date().toISOString()))
+  if (!data?.length) return [{ slug: '__empty' }]
+  return data.map((a) => ({ slug: a.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -44,13 +55,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (slug === '__empty') return { title: 'lanedata' }
   const supabase = createStaticClient()
 
-  const { data: article } = await supabase
+  const article = await consultar(() => supabase
     .from('articles')
     .select('title, excerpt, cover_image_url, published_at')
     .eq('slug', slug)
     .eq('status', 'published')
     .lte('published_at', new Date().toISOString())
-    .single()
+    .single())
 
   if (!article) return { title: 'Artículo no encontrado' }
 
@@ -86,23 +97,23 @@ export default async function ArticlePage({ params }: Props) {
   if (slug === '__empty') notFound()
   const supabase = createStaticClient()
 
-  const { data: article } = await supabase
+  const article = await consultar(() => supabase
     .from('articles')
     .select('*')
     .eq('slug', slug)
     .eq('status', 'published')
     .lte('published_at', new Date().toISOString())
-    .single()
+    .single())
 
   if (!article) notFound()
 
-  const { data: otros } = await supabase
+  const otros = await consultar(() => supabase
     .from('articles')
     .select('id, title, slug, excerpt, cover_image_url, category, published_at')
     .eq('status', 'published')
     .lte('published_at', new Date().toISOString())
     .neq('slug', slug)
-    .order('published_at', { ascending: false })
+    .order('published_at', { ascending: false }))
   // Primero los de la misma categoría; el resto, por fecha.
   const relacionados = [
     ...(otros ?? []).filter((a) => a.category === article.category),
