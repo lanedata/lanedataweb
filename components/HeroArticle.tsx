@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import { CategoryBadge } from './CategoryBadge'
 import { formatDateEs } from '@/lib/utils'
 import type { ArticlePreview } from '@/types'
@@ -9,7 +8,9 @@ interface Props {
 }
 
 export function HeroArticle({ article }: Props) {
-  const href = `/articulo/${article.slug}`
+  // <a> y no <Link>: el contenido del artículo se incrusta en el HTML al publicar
+  // (scripts/articulos.mjs) y la navegación interna de Next no lo traería.
+  const href = `/articulo/${article.slug}/`
 
   return (
     <article className="group relative overflow-hidden bg-ink">
@@ -44,11 +45,11 @@ export function HeroArticle({ article }: Props) {
         </div>
 
         {/* Title */}
-        <Link href={href} className="mt-8 block">
+        <a href={href} className="mt-8 block">
           <h2 className="font-brand text-3xl font-extrabold tracking-[-0.045em] text-cream sm:text-4xl md:text-5xl lg:text-[3.25rem] leading-[1.02]">
             {article.title}
           </h2>
-        </Link>
+        </a>
 
         {/* Excerpt */}
         {article.excerpt && (
@@ -68,7 +69,7 @@ export function HeroArticle({ article }: Props) {
         )}
 
         {/* CTA — en su propia línea, a ras del borde izquierdo del contenido */}
-        <Link
+        <a
           href={href}
           className="mt-5 self-start inline-flex items-center gap-2 bg-mint px-6 py-3 font-brand text-sm font-bold tracking-tight text-ink transition-colors duration-150 hover:bg-cream"
         >
@@ -76,7 +77,7 @@ export function HeroArticle({ article }: Props) {
           <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
             <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
-        </Link>
+        </a>
       </div>
     </article>
   )

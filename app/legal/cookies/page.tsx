@@ -3,8 +3,7 @@ import Link from 'next/link'
 import { LegalPage } from '@/components/legal/LegalPage'
 import { CookiePrefsButton } from '@/components/legal/CookiePrefsButton'
 import { COOKIES, LEGAL } from '@/lib/legal'
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lanedata.es'
+import { siteUrl } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Política de cookies',

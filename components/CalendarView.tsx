@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import type { Competition } from '@/types'
@@ -118,15 +117,15 @@ function ArticleModal({ comp, onClose }: { comp: ModalComp; onClose: () => void 
           </p>
 
           <div className="flex items-center gap-3">
-            <Link
-              href={`/articulo/${comp.article.slug}`}
+            <a
+              href={`/articulo/${comp.article.slug}/`}
               className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 font-brand font-bold text-sm text-cream hover:bg-ink/80 transition-colors active:scale-[0.98] duration-150"
             >
               Ver análisis
               <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
                 <path d="M1 5h12M8 1l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
-            </Link>
+            </a>
             <button
               onClick={onClose}
               className="rounded-xl border border-ink/[0.12] px-4 py-3 font-mono text-[0.68rem] tracking-wider uppercase text-ink/50 hover:text-ink hover:border-ink/25 transition-colors"

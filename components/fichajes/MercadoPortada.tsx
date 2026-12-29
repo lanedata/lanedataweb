@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { FichajesEnVivo } from './FichajesEnVivo'
 import { Tablon } from './Tablon'
-import { TABLON_VISIBLE } from '@/lib/fichajes/types'
+import { MERCADO_VISIBLE, TABLON_VISIBLE } from '@/lib/fichajes/types'
 import { posicionMercado, type BloqueMercado, type PosicionMercado } from '@/lib/fichajes/estilos'
 
 const enlaceCls =
@@ -20,8 +20,8 @@ export function MercadoPortada({ hueco, bloque = 'fichajes' }: {
   bloque?: BloqueMercado
 }) {
   const [pos, setPos] = useState<PosicionMercado | null>(null)
-  useEffect(() => { posicionMercado(bloque).then(setPos) }, [bloque])
-  if (pos !== hueco) return null
+  useEffect(() => { if (MERCADO_VISIBLE) posicionMercado(bloque).then(setPos) }, [bloque])
+  if (!MERCADO_VISIBLE || pos !== hueco) return null
   if (bloque === 'tablon' && !TABLON_VISIBLE) return null
 
   if (bloque === 'tablon') {

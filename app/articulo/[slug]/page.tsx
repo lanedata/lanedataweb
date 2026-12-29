@@ -4,14 +4,15 @@ import { ArticleContent } from '@/components/ArticleContent'
 import { CategoryBadge } from '@/components/CategoryBadge'
 import { TableOfContents } from '@/components/TableOfContents'
 import { ShareButton } from '@/components/ShareButton'
+import { SigueLeyendo } from '@/components/SigueLeyendo'
 import { createStaticClient } from '@/lib/supabase/static'
 import { formatDateEs, isoDate, readingTime, truncate } from '@/lib/utils'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://lanedata.es'
+import './articulo.css'
+import { siteUrl } from '@/lib/site'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -30,6 +31,7 @@ export async function generateStaticParams() {
       .from('articles')
       .select('slug')
       .eq('status', 'published')
+      .lte('published_at', new Date().toISOString())
     if (error || !data || data.length === 0) return [{ slug: '__empty' }]
     return data.map((a) => ({ slug: a.slug }))
   } catch {
@@ -47,6 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .select('title, excerpt, cover_image_url, published_at')
     .eq('slug', slug)
     .eq('status', 'published')
+    .lte('published_at', new Date().toISOString())
     .single()
 
   if (!article) return { title: 'Artículo no encontrado' }
@@ -64,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: article.title,
       description,
-      url: `${siteUrl}/articulo/${slug}`,
+      url: `${siteUrl}/articulo/${slug}/`,
       images: [{ url: ogImage }],
       type: 'article',
       publishedTime: article.published_at ?? undefined,
@@ -88,34 +91,27 @@ export default async function ArticlePage({ params }: Props) {
     .select('*')
     .eq('slug', slug)
     .eq('status', 'published')
+    .lte('published_at', new Date().toISOString())
     .single()
 
   if (!article) notFound()
 
-  // ── Standalone HTML document → fullscreen iframe via srcdoc ──────────────
-  // srcdoc embeds the HTML directly — no cross-origin issues, no content-type
-  // problems (unlike Supabase Storage which forces text/plain for .html files).
-  if (isStandaloneHtml(article.html_content)) {
-    return (
-      <iframe
-        srcDoc={article.html_content}
-        title={article.title}
-        style={{
-          position: 'fixed',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          border: 'none',
-          display: 'block',
-        }}
-        allowFullScreen
-      />
-    )
-  }
+  const { data: otros } = await supabase
+    .from('articles')
+    .select('id, title, slug, excerpt, cover_image_url, category, published_at')
+    .eq('status', 'published')
+    .lte('published_at', new Date().toISOString())
+    .neq('slug', slug)
+    .order('published_at', { ascending: false })
+  // Primero los de la misma categoría; el resto, por fecha.
+  const relacionados = [
+    ...(otros ?? []).filter((a) => a.category === article.category),
+    ...(otros ?? []).filter((a) => a.category !== article.category),
+  ].slice(0, 3)
 
   // ── Inline HTML fragment → plantilla lanedata normal ──────────────────────
   const minutes = readingTime(article.html_content)
-  const articleUrl = `${siteUrl}/articulo/${slug}`
+  const articleUrl = `${siteUrl}/articulo/${slug}/`
   const description = article.excerpt ? truncate(article.excerpt, 160) : 'Análisis de atletismo español en lanedata.'
 
   const articleLd = {
@@ -147,10 +143,38 @@ export default async function ArticlePage({ params }: Props) {
     ],
   }
 
-  return (
+  const datosEstructurados = (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+    </>
+  )
+
+  // ── Documento HTML completo → se incrusta en la propia página ─────────────
+  // Aquí solo se deja el hueco: scripts/articulos.mjs lo rellena después de
+  // `next build` con el texto, los estilos y las fotos del artículo. Así Google
+  // lee el contenido y el HTML no pesa megas. En `next dev` se ve en un iframe.
+  if (isStandaloneHtml(article.html_content)) {
+    return (
+      <>
+        {datosEstructurados}
+        <NavBar />
+        <main>
+          {process.env.NODE_ENV === 'development' ? (
+            <iframe srcDoc={article.html_content} title={article.title} className="block h-[calc(100dvh-3.5rem)] w-full border-0" />
+          ) : (
+            <div id="articulo" data-slug={slug} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '' }} />
+          )}
+        </main>
+        <SigueLeyendo articulos={relacionados} titulo={article.title} url={articleUrl} />
+        <Footer />
+      </>
+    )
+  }
+
+  return (
+    <>
+      {datosEstructurados}
       <NavBar />
 
       <main>
@@ -208,21 +232,9 @@ export default async function ArticlePage({ params }: Props) {
             </aside>
           </div>
         </div>
-
-        <div className="border-t border-ink/[0.14] bg-cream/40">
-          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 flex items-center justify-between">
-            <Link href="/"
-              className="inline-flex items-center gap-2 label-mono text-ink/50 hover:text-ink transition-colors">
-              <svg width="14" height="10" viewBox="0 0 14 10" fill="none" aria-hidden="true">
-                <path d="M13 5H1M5 1L1 5l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
-              </svg>
-              Todos los análisis
-            </Link>
-            <ShareButton title={article.title} url={articleUrl} />
-          </div>
-        </div>
       </main>
 
+      <SigueLeyendo articulos={relacionados} titulo={article.title} url={articleUrl} />
       <Footer />
     </>
   )

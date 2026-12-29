@@ -1,9 +1,9 @@
 import { articleEmbedUrl } from '@/lib/article-embeds'
 import { createStaticClient } from '@/lib/supabase/static'
+import { siteUrl as site } from '@/lib/site'
 
 export const dynamic = 'force-static'
 
-const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://lanedata.es'
 const configured = !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 const pageSize = 500
 

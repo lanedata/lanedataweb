@@ -31,6 +31,7 @@ import {
 import {
   DIVISIONES, DIVISION_NOMBRE, MARCA_CHIVATAZO, divisionCorta,
   type EstadoFichaje, type Genero,
+  MERCADO_VISIBLE,
 } from '@/lib/fichajes/types'
 import { Autocompletar } from './Autocompletar'
 import { LectorCaptura } from './LectorCaptura'
@@ -583,7 +584,7 @@ export function FormularioFichaje({ modo: modoPagina, onPublicado }: {
         </button>
         {esChiv && (
           <p className="!mt-3 text-center text-[0.75rem] text-ink/45">
-            No se publica al momento: lo comprobamos primero. <a href="/mercado/" className="underline decoration-ink/25 underline-offset-4 hover:text-ink">Ver el mercado en vivo</a>
+            No se publica al momento: lo comprobamos primero.{MERCADO_VISIBLE && <> <a href="/mercado/" className="underline decoration-ink/25 underline-offset-4 hover:text-ink">Ver el mercado en vivo</a></>}
           </p>
         )}
       </form>
@@ -601,10 +602,12 @@ function CabeceraChivatazo() {
     <header className="mb-8 bg-ink px-5 py-7 sm:px-8 sm:py-9">
       <div className="flex items-center justify-between gap-4">
         <Link href="/" className="font-brand text-xl font-extrabold tracking-brand text-cream">lanedata</Link>
-        <a href="/mercado/" className="flex items-center gap-2 label-mono text-[0.6rem] text-mint">
-          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-mint" />
-          mercado en vivo
-        </a>
+        {MERCADO_VISIBLE && (
+          <a href="/mercado/" className="flex items-center gap-2 label-mono text-[0.6rem] text-mint">
+            <span aria-hidden="true" className="h-2 w-2 rounded-full bg-mint" />
+            mercado en vivo
+          </a>
+        )}
       </div>
       <p className="mt-7 label-mono text-[0.62rem] text-mint">🤫 Chivatazo</p>
       <h1 className="mt-2 font-brand text-[clamp(30px,7.5vw,46px)] font-extrabold leading-[0.98] tracking-brand text-cream">

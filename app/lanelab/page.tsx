@@ -2,8 +2,7 @@ import { NavBar } from '@/components/NavBar'
 import { Footer } from '@/components/Footer'
 import { LabTools } from '@/components/LabTools'
 import type { Metadata } from 'next'
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lanedata.es'
+import { siteUrl } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'LaneLab · Calculadoras de atletismo',

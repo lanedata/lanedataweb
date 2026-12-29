@@ -7,8 +7,7 @@ import { createStaticClient } from '@/lib/supabase/static'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { MercadoPortada } from '@/components/fichajes/MercadoPortada'
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lanedata.es'
+import { siteUrl } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: { absolute: 'lanedata · El atletismo español con datos' },

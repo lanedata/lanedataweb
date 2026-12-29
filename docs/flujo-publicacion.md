@@ -107,3 +107,15 @@ El objetivo: que los **resultados** (no solo el calendario) generen historias.
 
 Con eso, el lunes por la mañana tendrías el equivalente a `generar_previa.py` pero
 de crónica: `generar_resumen.py`, con las historias detectadas y sus carruseles.
+
+## Qué pasa con el HTML al publicar
+
+Los artículos se suben igual que siempre y lo guardado en Supabase no se toca. Al
+compilar la web, `scripts/articulos.mjs` mete cada artículo en su página (sin
+iframe), pasa las fotos a WebP y le da el formato común: portada centrada, índice
+«Contenido», secciones numeradas y «Figura n.» / «Tabla n.».
+
+Para que salga bien, cada `<section>` debería empezar con un rótulo «01 · tema» y un
+`<h2>`. Los artículos que ya traen su propio índice (`<nav class="toc">`), como el
+balance de 2026, se respetan tal cual. El aspecto está en
+`app/articulo/[slug]/articulo.css`.

@@ -6,8 +6,8 @@ import { Tablon } from '@/components/fichajes/Tablon'
 import { TABLON_VISIBLE } from '@/lib/fichajes/types'
 
 // TEMPORAL — Página completa del mercado: el directo y el tablón de atletas y
-// clubes. noindex mientras el mercado esté en pruebas; al lanzarlo, quita
-// `robots` de aquí y '/mercado' del disallow de app/robots.ts.
+// clubes. CERRADA: la carpeta empieza por «_» y Next no la publica. Para abrirla,
+// ver MERCADO_VISIBLE en lib/fichajes/types.ts (y quita `robots` para indexarla).
 export const metadata: Metadata = {
   title: 'Mercado de fichajes',
   description: 'Todos los fichajes del atletismo español en directo.',

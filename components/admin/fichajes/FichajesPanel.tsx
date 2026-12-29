@@ -15,6 +15,7 @@ import { createClient } from '@/lib/supabase/client'
 import {
   FICHAJE_COLUMNS, diaDe, esChivatazo, horaDe,
   type Colaborador, type EstadoFichaje, type Fichaje, type IncidenciaAdmin, type Propuesta,
+  MERCADO_VISIBLE,
 } from '@/lib/fichajes/types'
 import { BloqueColaboradores } from './Colaboradores'
 import { BloqueClubes, BloquePortada } from './ClubesYPortada'
@@ -25,7 +26,7 @@ import { Pruebas } from '@/components/fichajes/Pruebas'
 const ENLACES = [
   { ruta: '/fichajes/chivatazo/', titulo: 'Chivatazos', texto: 'Para todo el mundo, sin clave: un chivatazo o el fichaje propio. Compártelo; llega aquí abajo para revisarlo.' },
   { ruta: '/fichajes/enviar/', titulo: 'Colaboradores', texto: 'El mismo enlace para todos: entran con Google si su correo está en la lista de abajo.' },
-  { ruta: '/mercado/', titulo: 'Mercado público', texto: 'Directo + tablón de atletas y clubes.' },
+  ...(MERCADO_VISIBLE ? [{ ruta: '/mercado/', titulo: 'Mercado público', texto: 'Directo + tablón de atletas y clubes.' }] : []),
   { ruta: '/admin/movil/', titulo: 'Panel móvil', texto: 'Instálalo como app y activa los avisos.' },
 ]
 

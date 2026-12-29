@@ -1,8 +1,7 @@
 export const dynamic = 'force-static'
 
 import type { MetadataRoute } from 'next'
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lanedata.es'
+import { siteUrl } from '@/lib/site'
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -12,7 +11,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         // /calendario y /calendarapp existen y funcionan, pero no son secciones
         // públicas: no se enlazan ni se indexan (ver app/calendario/page.tsx).
-        disallow: ['/admin', '/login', '/calendario', '/calendarapp', '/test', '/devhistorias', '/fichajes', '/mercado'],
+        disallow: ['/admin', '/login', '/calendario', '/calendarapp', '/test', '/devhistorias', '/fichajes'],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

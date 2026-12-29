@@ -4,8 +4,7 @@ import { ArchiveBrowser } from '@/components/ArchiveBrowser'
 import { createStaticClient } from '@/lib/supabase/static'
 import type { Metadata } from 'next'
 import type { ArticlePreview } from '@/types'
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lanedata.es'
+import { siteUrl } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: 'Archivo de análisis',

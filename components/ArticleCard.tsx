@@ -1,5 +1,4 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import { CategoryBadge } from './CategoryBadge'
 import { formatDateEs, truncate } from '@/lib/utils'
 import type { ArticlePreview } from '@/types'
@@ -9,12 +8,14 @@ interface Props {
 }
 
 export function ArticleCard({ article }: Props) {
-  const href = `/articulo/${article.slug}`
+  // <a> y no <Link>: el contenido del artículo se incrusta en el HTML al publicar
+  // (scripts/articulos.mjs) y la navegación interna de Next no lo traería.
+  const href = `/articulo/${article.slug}/`
 
   return (
     <article className="group flex flex-col overflow-hidden border border-ink/[0.14] bg-paper transition-colors duration-150 hover:bg-cream">
       {/* Cover image */}
-      <Link href={href} className="block overflow-hidden" tabIndex={-1} aria-hidden="true">
+      <a href={href} className="block overflow-hidden" tabIndex={-1} aria-hidden="true">
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-ink">
           {article.cover_image_url ? (
             <Image
@@ -28,7 +29,7 @@ export function ArticleCard({ article }: Props) {
             <PlaceholderCover />
           )}
         </div>
-      </Link>
+      </a>
 
       {/* Text */}
       <div className="flex flex-1 flex-col p-5">
@@ -41,11 +42,11 @@ export function ArticleCard({ article }: Props) {
           )}
         </div>
 
-        <Link href={href} className="mt-3 block">
+        <a href={href} className="mt-3 block">
           <h3 className="font-brand text-lg font-bold tracking-tight text-ink leading-snug group-hover:text-ink/80 transition-colors line-clamp-3">
             {article.title}
           </h3>
-        </Link>
+        </a>
 
         {article.excerpt && (
           <p className="mt-2 text-sm text-ink/55 leading-relaxed line-clamp-3">
@@ -53,7 +54,7 @@ export function ArticleCard({ article }: Props) {
           </p>
         )}
 
-        <Link
+        <a
           href={href}
           className="group/cta mt-auto flex items-center justify-between border-t border-ink/[0.14] pt-4 label-mono text-ink/50 hover:text-ink transition-colors duration-150"
           aria-label={`Leer: ${article.title}`}
@@ -63,7 +64,7 @@ export function ArticleCard({ article }: Props) {
             className="text-ink/30 transition-transform duration-150 group-hover/cta:translate-x-0.5 group-hover/cta:text-ink/60">
             <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
-        </Link>
+        </a>
       </div>
     </article>
   )

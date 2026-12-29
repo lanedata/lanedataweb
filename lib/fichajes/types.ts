@@ -98,6 +98,13 @@ export interface IncidenciaAdmin {
 }
 
 /**
+ * El mercado público está CERRADO: la página vive en app/_mercado (Next no
+ * publica carpetas que empiezan por «_», así que /mercado da 404) y no sale en
+ * la portada. Para reabrirlo: renombra la carpeta a app/mercado y pon `true`.
+ */
+export const MERCADO_VISIBLE: boolean = false
+
+/**
  * El tablón (atletas que buscan club / clubes que buscan atletas) está OCULTO
  * en la web pública. El código y los datos siguen ahí: pon `true` para que
  * vuelva a salir en /mercado, /test y la portada.

@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, IBM_Plex_Mono } from 'next/font/google'
 import { Telemetry } from '@/components/telemetry/Telemetry'
 import { CookieBanner } from '@/components/telemetry/CookieBanner'
 import { GoogleAnalytics } from '@/components/telemetry/GoogleAnalytics'
+import { siteUrl } from '@/lib/site'
 import './globals.css'
 
 // Se auto-alojan en el build: sin petición a Google en runtime y sin el
@@ -21,8 +22,6 @@ const plexMono = IBM_Plex_Mono({
   display: 'swap',
   variable: '--font-mono',
 })
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lanedata.es'  // custom domain
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

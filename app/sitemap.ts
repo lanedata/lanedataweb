@@ -3,8 +3,7 @@ export const dynamic = 'force-static'
 import { createStaticClient } from '@/lib/supabase/static'
 import { DOCUMENTOS } from '@/lib/legal'
 import type { MetadataRoute } from 'next'
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://lanedata.es'
+import { siteUrl } from '@/lib/site'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let articles: { slug: string; updated_at: string }[] = []
@@ -14,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .from('articles')
       .select('slug, updated_at')
       .eq('status', 'published')
+      .lte('published_at', new Date().toISOString())
       .order('updated_at', { ascending: false })
     articles = data ?? []
   } catch {

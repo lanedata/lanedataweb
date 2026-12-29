@@ -1,4 +1,4 @@
-const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://lanedata.es'
+import { siteUrl as site } from '@/lib/site'
 
 export const embedCatalogPath = '/api/embeds/articulos.json'
 

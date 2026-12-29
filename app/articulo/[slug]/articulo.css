@@ -1,0 +1,183 @@
+/* ─── Estética común de los artículos ────────────────────────────────────────
+   Se aplica a cualquier HTML que se suba, sin tocar el original: portada
+   centrada y cuerpo de artículo científico (índice, secciones numeradas,
+   figuras y tablas entre filetes). Las clases ld-* las pone scripts/articulos.mjs al publicar.
+   Lleva !important porque compite con estilos escritos dentro del artículo. */
+
+#articulo {
+  --ld-verde: #1f7a3a;
+  --ld-gris: #4b5f50;
+  --ld-raya: rgba(13, 42, 20, .16);
+  background: #FBFAF6;
+  color: #0D2A14;
+  overflow-wrap: break-word;
+  overflow: visible !important; /* si no, el índice no se queda fijo */
+}
+
+/* ── Portada ── */
+#articulo .ld-portada {
+  background: #0D2A14 !important; color: #FBFAF6 !important; text-align: center !important;
+  padding: clamp(56px, 9vw, 104px) 20px !important;
+}
+#articulo .ld-portada::before, #articulo .ld-portada::after { display: none !important; }
+#articulo .ld-portada-caja {
+  max-width: 900px !important; margin: 0 auto !important; padding: 0 !important;
+  display: flex !important; flex-direction: column !important; align-items: center !important;
+  gap: 24px !important;
+}
+#articulo .ld-portada-caja > * { margin: 0 !important; }
+#articulo .ld-portada-caja > :empty { display: none !important; }
+#articulo .ld-portada h1 {
+  max-width: 18ch !important; color: #FBFAF6 !important;
+  font-size: clamp(38px, 7vw, 80px) !important; font-weight: 800 !important;
+  letter-spacing: -.045em !important; line-height: .98 !important; text-wrap: balance;
+}
+#articulo .ld-portada h1 :is(span, em) { color: #9FE88D !important; font-style: normal !important; }
+#articulo .ld-portada p {
+  max-width: 60ch !important; margin: 0 auto !important; padding-top: 0 !important; border-top: 0 !important;
+  color: rgba(251, 250, 246, .88) !important; opacity: 1 !important;
+  font-size: clamp(17px, 2vw, 20px) !important; line-height: 1.6 !important; text-wrap: pretty;
+}
+#articulo .ld-antetitulo {
+  display: inline-block !important; padding: 6px 12px !important; border-radius: 2px !important;
+  background: #9FE88D !important; color: #0D2A14 !important; opacity: 1 !important;
+  font: 600 11px/1.5 'IBM Plex Mono', monospace !important;
+  letter-spacing: .18em !important; text-transform: uppercase !important;
+}
+#articulo .ld-firma { justify-content: center !important; text-align: left !important; border-top: 0 !important; padding-top: 0 !important; }
+
+/* ── Composición: índice a la izquierda y cuerpo a la derecha ── */
+#articulo .ld-oculto { display: none !important; }
+#articulo .ld-envoltura {
+  display: block !important; max-width: none !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; text-align: left !important;
+}
+#articulo .ld-bloque {
+  --lado: max(20px, calc((100% - 820px) / 2));
+  width: auto !important; max-width: none !important; min-height: 0 !important;
+  margin: 0 var(--lado) 72px !important; padding: 0 !important; border: 0 !important;
+}
+#articulo .ld-portada ~ .ld-bloque:not(.ld-bloque ~ .ld-bloque),
+#articulo .ld-portada ~ .ld-envoltura:not(.ld-bloque ~ .ld-envoltura, .ld-envoltura ~ .ld-envoltura) { padding-top: 56px !important; }
+#articulo .ld-contenido { display: none; }
+#articulo [id] { scroll-margin-top: 80px; }
+
+@media (min-width: 1080px) {
+  #articulo .ld-bloque {
+    --lado: max(24px, calc((100% - 1148px) / 2));
+    margin-left: calc(var(--lado) + 288px) !important;
+  }
+  #articulo .ld-contenido {
+    display: block; float: left; position: sticky; top: 88px;
+    width: 220px; margin: 56px 0 56px max(24px, calc((100% - 1148px) / 2));
+    font: 400 14px/1.35 'Bricolage Grotesque', sans-serif;
+  }
+  #articulo .ld-contenido b { display: block; margin-bottom: 10px; font-weight: 700; }
+  #articulo .ld-contenido a {
+    display: grid; grid-template-columns: 22px 1fr; padding: 6px 0;
+    color: #0D2A14; text-decoration: none;
+  }
+  #articulo .ld-contenido a span { color: var(--ld-gris); }
+  #articulo .ld-contenido a:hover { color: var(--ld-verde); text-decoration: underline; }
+}
+
+/* ── Texto ── */
+#articulo .ld-texto { max-width: 68ch !important; margin-inline: 0 !important; text-align: left !important; }
+#articulo .ld-parrafo {
+  font-size: 18px !important; line-height: 1.68 !important; color: #0D2A14 !important;
+  opacity: 1 !important; text-wrap: pretty;
+}
+#articulo .ld-parrafo::first-letter { all: unset !important; }
+#articulo .ld-titular {
+  display: grid !important; grid-template-columns: auto 1fr; gap: 0 .55em !important;
+  max-width: none !important; margin: 0 0 24px !important; padding: 0 !important; text-align: left !important;
+  color: #0D2A14 !important; opacity: 1 !important; text-transform: none !important;
+  font: 800 clamp(28px, 3.6vw, 38px)/1.1 'Bricolage Grotesque', sans-serif !important;
+  letter-spacing: -.03em !important; text-wrap: balance;
+}
+#articulo .ld-titular:not(:has(.ld-num)) { display: block !important; }
+#articulo h3.ld-titular { margin: 48px 0 14px !important; font-size: 22px !important; font-weight: 700 !important; line-height: 1.25 !important; letter-spacing: -.015em !important; }
+#articulo .ld-num { color: var(--ld-verde) !important; font-variant-numeric: tabular-nums; }
+#articulo .ld-destacado {
+  max-width: none !important; margin: 28px 0 !important; padding: 18px 20px !important;
+  border: 1px solid var(--ld-raya) !important; border-radius: 0 !important; box-shadow: none !important;
+  background: #F4F1EA !important; color: #0D2A14 !important;
+  font-size: 16px !important; line-height: 1.6 !important; text-align: left !important;
+}
+
+/* ── Figuras y tablas: filete grueso arriba, fino abajo, título numerado ── */
+#articulo .ld-figura {
+  max-width: none !important; margin: 36px 0 40px !important; padding: 14px 0 16px !important;
+  background: none !important; box-shadow: none !important; border: 0 solid #0D2A14 !important;
+  border-width: 2px 0 1px !important; border-radius: 0 !important;
+}
+#articulo .ld-figura > :not(figcaption) { max-width: none !important; }
+#articulo .ld-figura > figcaption {
+  margin: 0 0 18px !important; padding: 0 !important; border: 0 !important; text-align: left !important;
+  font: 400 16px/1.45 'Bricolage Grotesque', sans-serif !important; letter-spacing: 0 !important;
+  text-transform: none !important; color: #0D2A14 !important;
+}
+#articulo .ld-figura > figcaption + * { margin-top: 0 !important; }
+#articulo .ld-figura .ld-fig { color: var(--ld-verde); font: 700 16px/1.45 'Bricolage Grotesque', sans-serif; }
+#articulo .ld-figura :is(.ld-titulo, .chart-title) {
+  display: inline !important; margin: 0 !important; padding: 0 !important; border: 0 !important; color: #0D2A14 !important; opacity: 1 !important; text-transform: none !important;
+  font: 700 16px/1.45 'Bricolage Grotesque', sans-serif !important; letter-spacing: 0 !important;
+}
+#articulo .ld-figura .chart-sub {
+  display: inline !important; margin: 0 0 0 .3em !important; color: var(--ld-gris) !important; opacity: 1 !important; text-transform: none !important;
+  font: 400 16px/1.45 'Bricolage Grotesque', sans-serif !important; letter-spacing: 0 !important;
+}
+#articulo .ld-figura .chart-sub + * { margin-top: 18px !important; }
+#articulo .ld-nota {
+  margin: 16px 0 0 !important; max-width: 86ch !important; color: var(--ld-gris) !important; opacity: 1 !important; text-transform: none !important;
+  font: 400 14px/1.55 'Bricolage Grotesque', sans-serif !important; letter-spacing: 0 !important;
+}
+#articulo table { font-variant-numeric: tabular-nums; }
+#articulo table thead th {
+  background: none !important; color: var(--ld-gris) !important; border-bottom: 1px solid #0D2A14 !important;
+  font: 600 14px/1.4 'Bricolage Grotesque', sans-serif !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+#articulo .ld-figura :is(.table-scroll, .twrap, .panel) { border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+
+/* Secciones en oscuro */
+#articulo .ld-oscura { padding: clamp(20px, 4vw, 36px) !important; }
+#articulo .ld-oscura :is(.ld-titular, .ld-parrafo, .ld-titulo, figcaption, .ld-nota) { color: #F4F1EA !important; }
+#articulo .ld-oscura :is(.ld-num, .ld-fig) { color: #9FE88D !important; }
+#articulo .ld-oscura .ld-figura { border-color: rgba(244, 241, 234, .6) !important; }
+
+/* Cifras sueltas: sin tarjetas, solo una línea encima */
+#articulo .ld-cifras { gap: 24px !important; background: none !important; border: 0 !important; margin: 32px 0 !important; }
+#articulo .ld-cifras > * {
+  background: none !important; border: 0 !important; border-top: 2px solid #0D2A14 !important; border-radius: 0 !important;
+  box-shadow: none !important; padding: 12px 0 0 !important; color: #0D2A14 !important;
+}
+#articulo .ld-cifras > * > * { color: #0D2A14 !important; opacity: 1 !important; }
+#articulo .ld-cifras > * > :last-child {
+  font: 400 14px/1.45 'Bricolage Grotesque', sans-serif !important; letter-spacing: 0 !important;
+  text-transform: none !important; color: var(--ld-gris) !important;
+}
+
+/* Tarjetas de los artículos de plantilla */
+#articulo :is(.perf-card, .podio-card, .panel, .key-stat, .tab-btn, .tab-nav) { border-radius: 0 !important; box-shadow: none !important; }
+
+/* ── Datos y fuentes: los créditos del artículo, sin repetir el pie de la web ── */
+#articulo .ld-creditos { background: none !important; color: var(--ld-gris) !important; text-align: left !important; }
+#articulo .ld-creditos.ld-bloque { padding-bottom: 32px !important; }
+#articulo .ld-creditos :not(.ld-titular, .ld-oculto) {
+  display: block !important; max-width: none !important; margin: 0 !important; padding: 0 !important; background: none !important;
+  color: inherit !important; opacity: 1 !important; text-align: left !important; text-transform: none !important;
+  font: 400 16px/1.6 'Bricolage Grotesque', sans-serif !important; letter-spacing: 0 !important;
+}
+#articulo .ld-creditos div::first-letter { text-transform: uppercase; }
+#articulo .ld-creditos :is(.footer-brand, .footer-btn, .footer-home-btn, img, svg) { display: none !important; }
+
+@media (max-width: 640px) {
+  #articulo .ld-figura { overflow-x: auto; }
+  #articulo .table-scroll { overflow-x: auto !important; }
+  /* Filas con columnas de ancho mínimo: que bajen de línea antes que salirse. */
+  #articulo .ld-seccion div:has(> [style*="min-width"]) { flex-wrap: wrap !important; }
+}
+
+/* El motor de los artículos de Claude Design fija la altura de la página al
+   100 %, y con eso dejan de funcionar las barras pegajosas. */
+html, body, #dc-root, #dc-root > .sc-host { height: auto !important; }

@@ -3,8 +3,7 @@ import { Footer } from '@/components/Footer'
 import { RfeaCalendar } from '@/components/RfeaCalendar'
 import { loadCompeticiones } from '@/lib/competiciones-data'
 import type { Metadata } from 'next'
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://lanedata.es'
+import { siteUrl } from '@/lib/site'
 
 // OCULTO (ago 2026): el calendario deja de ser una sección pública de lanedata.
 // La página y todo su código siguen aquí y funcionando —el scraper sigue generando
