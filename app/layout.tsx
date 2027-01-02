@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     'Análisis, estadísticas y herramientas del atletismo español. Datos, contexto y calculadoras (puntos World Athletics, ritmo, estimador de marcas) en lanedata.',
   applicationName: 'lanedata',
   authors: [{ name: 'lanedata', url: siteUrl }],
-  creator: 'lanedata',
+  creator: 'Mateo González Silva',
   publisher: 'lanedata',
   category: 'sports',
   keywords: [
@@ -93,6 +93,7 @@ export const metadata: Metadata = {
 const organizationLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
+  founder: { '@type': 'Person', name: 'Mateo González Silva', url: 'https://mateogsilvaa.es' },
   name: 'lanedata',
   url: siteUrl,
   logo: `${siteUrl}/favicon-512.png`,
